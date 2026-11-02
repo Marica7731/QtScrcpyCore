@@ -63,6 +63,7 @@ source_group(src/adb FILES ${QSC_ADB_SOURCES})
 # common
 set(QSC_COMMON_SOURCES
     src/common/qscrcpyevent.h
+    src/common/screenshotoptions.cpp
 )
 source_group(src/common FILES ${QSC_COMMON_SOURCES})
 
@@ -72,6 +73,7 @@ set(QSC_INCLUDE_SOURCES
     include/QtScrcpyCoreDef.h
     include/adbprocess.h
     include/IDecoder.h
+    include/screenshotoptions.h
 )
 source_group(include FILES ${QSC_INCLUDE_SOURCES})
 

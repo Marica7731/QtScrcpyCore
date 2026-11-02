@@ -14,6 +14,7 @@
 #include "device.h"
 #include "filehandler.h"
 #include "recorder.h"
+#include "screenshotoptions.h"
 #include "server.h"
 #include "demuxer.h"
 
@@ -922,8 +923,21 @@ bool Device::saveScreenshotImage(const QImage &image)
         return false;
     }
 
+    QImage outImage = image;
+    const ScreenshotOptions options = screenshotOptions();
+
+    // 按长边限制等比缩放（2K 屏原图 PNG 可达十几 MB，缩小可显著减小体积）
+    if (options.maxSide > 0) {
+        const int longSide = qMax(outImage.width(), outImage.height());
+        if (longSide > options.maxSide) {
+            const qreal scale = static_cast<qreal>(options.maxSide) / longSide;
+            outImage = outImage.scaled(qRound(outImage.width() * scale), qRound(outImage.height() * scale),
+                                       Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        }
+    }
+
     // 复制到系统剪贴板，无论是否设置了保存路径
-    QGuiApplication::clipboard()->setImage(image);
+    QGuiApplication::clipboard()->setImage(outImage);
 
     QString fileDir(m_params.recordPath);
     if (fileDir.isEmpty()) {
@@ -931,19 +945,24 @@ bool Device::saveScreenshotImage(const QImage &image)
         return true;
     }
 
+    const bool isJpeg = options.format.compare("jpg", Qt::CaseInsensitive) == 0
+                        || options.format.compare("jpeg", Qt::CaseInsensitive) == 0;
+    const char *formatName = isJpeg ? "JPG" : "PNG";
+    const int quality = isJpeg ? qBound(1, options.quality, 100) : -1;
+
     QDateTime dateTime = QDateTime::currentDateTime();
     QString fileName = dateTime.toString("_yyyyMMdd_hhmmss_zzz");
     fileName = m_params.serial + fileName;
     fileName.replace(":", "_");
     fileName.replace(".", "_");
-    fileName += ".png";
+    fileName += isJpeg ? ".jpg" : ".png";
     QDir dir(fileDir);
     QString absFilePath = dir.absoluteFilePath(fileName);
-    if (!image.save(absFilePath, "PNG", 100)) {
+    if (!outImage.save(absFilePath, formatName, quality)) {
         return false;
     }
 
-    qInfo() << "screenshot save to " << absFilePath;
+    qInfo() << "screenshot save to " << absFilePath << "size" << outImage.width() << "x" << outImage.height();
     return true;
 }
 
