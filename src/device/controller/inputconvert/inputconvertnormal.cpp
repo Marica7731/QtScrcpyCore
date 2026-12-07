@@ -4,6 +4,23 @@
 #include "inputconvertnormal.h"
 #include "controller.h"
 
+namespace {
+
+constexpr AndroidKeycode convertExtendedFunctionKey(int key)
+{
+    return key >= Qt::Key_F13 && key <= Qt::Key_F24
+        ? static_cast<AndroidKeycode>(AKEYCODE_F13 + key - Qt::Key_F13)
+        : AKEYCODE_UNKNOWN;
+}
+
+static_assert(convertExtendedFunctionKey(Qt::Key_F13) == AKEYCODE_F13, "F13 mapping must start at Android F13");
+static_assert(convertExtendedFunctionKey(Qt::Key_F24) == AKEYCODE_F24, "F24 mapping must end at Android F24");
+static_assert(Qt::Key_F24 - Qt::Key_F13 == 11, "Qt function key values F13-F24 must be contiguous");
+static_assert(convertExtendedFunctionKey(Qt::Key_F12) == AKEYCODE_UNKNOWN, "F12 must remain outside this extended-key mapping");
+static_assert(convertExtendedFunctionKey(Qt::Key_F25) == AKEYCODE_UNKNOWN, "Keys above F24 must remain unmapped");
+
+} // namespace
+
 InputConvertNormal::InputConvertNormal(Controller *controller) : InputConvertBase(controller) {}
 
 InputConvertNormal::~InputConvertNormal() {}
@@ -186,6 +203,11 @@ AndroidMotioneventButtons InputConvertNormal::convertMouseButton(Qt::MouseButton
 AndroidKeycode InputConvertNormal::convertKeyCode(int key, Qt::KeyboardModifiers modifiers)
 {
     AndroidKeycode keyCode = AKEYCODE_UNKNOWN;
+    keyCode = convertExtendedFunctionKey(key);
+    if (keyCode != AKEYCODE_UNKNOWN) {
+        return keyCode;
+    }
+
     // functional keys
     switch (key) {
     case Qt::Key_Return:

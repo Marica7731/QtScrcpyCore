@@ -373,6 +373,30 @@ enum AndroidKeycode
     AKEYCODE_F11 = 141,
     /** F12 key. */
     AKEYCODE_F12 = 142,
+    /** F13 key. */
+    AKEYCODE_F13 = 326,
+    /** F14 key. */
+    AKEYCODE_F14 = 327,
+    /** F15 key. */
+    AKEYCODE_F15 = 328,
+    /** F16 key. */
+    AKEYCODE_F16 = 329,
+    /** F17 key. */
+    AKEYCODE_F17 = 330,
+    /** F18 key. */
+    AKEYCODE_F18 = 331,
+    /** F19 key. */
+    AKEYCODE_F19 = 332,
+    /** F20 key. */
+    AKEYCODE_F20 = 333,
+    /** F21 key. */
+    AKEYCODE_F21 = 334,
+    /** F22 key. */
+    AKEYCODE_F22 = 335,
+    /** F23 key. */
+    AKEYCODE_F23 = 336,
+    /** F24 key. */
+    AKEYCODE_F24 = 337,
     /** Num Lock key.
      * This is the Num Lock key; it is different from {@link AKEYCODE_NUM}.
      * This key alters the behavior of other keys on the numeric keypad. */
