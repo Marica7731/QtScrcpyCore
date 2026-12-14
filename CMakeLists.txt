@@ -243,19 +243,12 @@ endif()
 
 # Linux
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    # include
-    target_include_directories(${QSC_PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/third_party/ffmpeg/include)
-    # link
-    set(FFMPEG_LIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/src/third_party/ffmpeg/lib")
-    target_link_directories(${QSC_PROJECT_NAME} PUBLIC ${FFMPEG_LIB_PATH})
-    target_link_libraries(${QSC_PROJECT_NAME} PRIVATE
-        # ffmpeg
-        avformat
-        avcodec
-        avutil
-        swscale
-        z
-    )
+    # The bundled static FFmpeg only contains the raw H.264 demuxer. Use the
+    # distribution's FFmpeg so local MP4 and other video containers also work.
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(QSC_FFMPEG REQUIRED IMPORTED_TARGET GLOBAL
+        libavformat libavcodec libavutil libswscale)
+    target_link_libraries(${QSC_PROJECT_NAME} PRIVATE PkgConfig::QSC_FFMPEG)
 
     add_custom_command(TARGET ${QSC_PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/src/third_party/adb/linux/adb" "${QSC_DEPLOY_PATH}"
